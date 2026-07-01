@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context'
 import { storage } from '../storage'
 import { today } from '../utils'
-import { FormField } from '../components/FormField'
+import { NumField, FormField } from '../components/FormField'
 import type { AppSettings } from '../types'
 
 export function SettingsPage() {
@@ -10,11 +10,8 @@ export function SettingsPage() {
   const [form, setForm] = useState<AppSettings>({ ...settings })
   const [saved, setSaved] = useState(false)
 
-  const setN = (k: keyof AppSettings, v: string) =>
-    setForm(f => ({
-      ...f,
-      [k]: ['cc1Name', 'cc2Name', 'currency'].includes(k) ? v : (parseFloat(v) || 0),
-    }))
+  const setN = (k: keyof AppSettings) => (n: number) =>
+    setForm(f => ({ ...f, [k]: n }))
 
   function handleSave() {
     setSettings(form)
@@ -65,27 +62,24 @@ export function SettingsPage() {
 
   return (
     <div>
-      {/* 収入・支出 */}
       <div className="card mb-3">
         <div className="section-title">収入・支出設定</div>
         <div className="grid grid-cols-2 gap-x-3">
-          <FormField label="月次手取り収入（円）"    value={form.monthlyIncome}      onChange={v => setN('monthlyIncome', v)} />
-          <FormField label="毎月の投資上限（円）"    value={form.monthlyInvestLimit}  onChange={v => setN('monthlyInvestLimit', v)} />
-          <FormField label="自由消費上限（円）"      value={form.freeSpendLimit}      onChange={v => setN('freeSpendLimit', v)} />
-          <FormField label="緊急資金最低ライン（円）" value={form.emergencyFundMin}   onChange={v => setN('emergencyFundMin', v)} />
+          <NumField label="月次手取り収入（円）"     value={form.monthlyIncome}      onChange={setN('monthlyIncome')} />
+          <NumField label="毎月の投資上限（円）"     value={form.monthlyInvestLimit}  onChange={setN('monthlyInvestLimit')} />
+          <NumField label="自由消費上限（円）"       value={form.freeSpendLimit}      onChange={setN('freeSpendLimit')} />
+          <NumField label="緊急資金最低ライン（円）" value={form.emergencyFundMin}    onChange={setN('emergencyFundMin')} />
         </div>
       </div>
 
-      {/* 投資 */}
       <div className="card mb-3">
         <div className="section-title">投資設定</div>
         <div className="grid grid-cols-2 gap-x-3">
-          <FormField label="NISA年間枠（円）"       value={form.nisaAnnualLimit}   onChange={v => setN('nisaAnnualLimit', v)} />
-          <FormField label="投資待機資金目標（円）" value={form.dryPowderTarget}    onChange={v => setN('dryPowderTarget', v)} />
+          <NumField label="NISA年間枠（円）"       value={form.nisaAnnualLimit}  onChange={setN('nisaAnnualLimit')} />
+          <NumField label="投資待機資金目標（円）" value={form.dryPowderTarget}   onChange={setN('dryPowderTarget')} />
         </div>
       </div>
 
-      {/* クレカ名 */}
       <div className="card mb-3">
         <div className="section-title">クレジットカード名</div>
         <div className="grid grid-cols-2 gap-x-3">
@@ -108,13 +102,12 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* 通知 */}
       <div className="card mb-3">
         <div className="section-title">通知設定</div>
-        <FormField
+        <NumField
           label="データ更新リマインド（日）"
           value={form.reminderDays}
-          onChange={v => setN('reminderDays', v)}
+          onChange={setN('reminderDays')}
         />
       </div>
 
@@ -122,25 +115,15 @@ export function SettingsPage() {
         {saved ? '✓ 設定を保存しました' : '設定を保存'}
       </button>
 
-      {/* Data */}
       <div className="card mb-3">
         <div className="section-title">データ管理</div>
         <div className="space-y-2.5">
-          <button
-            className="btn-ghost w-full text-left px-3 py-2"
-            onClick={handleExport}
-          >
+          <button className="btn-ghost w-full text-left px-3 py-2" onClick={handleExport}>
             📥 データをエクスポート (JSON)
           </button>
           <label className="block cursor-pointer">
-            <div
-              className="px-3 py-2 rounded-lg text-sm text-left"
-              style={{
-                background: 'transparent',
-                border: '1px solid #2d3148',
-                color: '#94a3b8',
-              }}
-            >
+            <div className="px-3 py-2 rounded-lg text-sm text-left"
+              style={{ background: 'transparent', border: '1px solid #2d3148', color: '#94a3b8' }}>
               📤 データをインポート (JSON)
             </div>
             <input type="file" accept=".json" onChange={handleImport} className="hidden" />
@@ -152,7 +135,6 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* About */}
       <div className="card text-xs" style={{ color: '#64748b', lineHeight: 1.9 }}>
         <div className="font-semibold mb-1" style={{ color: '#94a3b8' }}>Personal CFO Dashboard について</div>
         <div>データはすべてブラウザの localStorage に保存されます。</div>

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useApp } from '../context'
 import { calcSnapshotTotal, type AssetSnapshot } from '../types'
-import { fmtYen, today, uid, daysSince } from '../utils'
-import { FormField } from '../components/FormField'
+import { fmtYen, today, uid } from '../utils'
+import { NumField, FormField } from '../components/FormField'
 import { Modal } from '../components/Modal'
 import { FreshnessTag } from '../components/FreshnessTag'
 
@@ -15,14 +15,14 @@ function newSnap(): AssetSnapshot {
 }
 
 const FIELDS: { key: keyof AssetSnapshot; label: string }[] = [
-  { key: 'bankDeposit',          label: '銀行預金（円）' },
-  { key: 'cash',                 label: '現金（円）' },
-  { key: 'nisaValue',            label: 'NISA評価額（円）' },
+  { key: 'bankDeposit',           label: '銀行預金（円）' },
+  { key: 'cash',                  label: '現金（円）' },
+  { key: 'nisaValue',             label: 'NISA評価額（円）' },
   { key: 'taxableBrokerageValue', label: '特定口座評価額（円）' },
-  { key: 'cryptoValue',          label: '仮想通貨評価額（円）' },
-  { key: 'employeeStockValue',   label: '持株会評価額（円）' },
-  { key: 'dryPowder',            label: '投資待機資金（円）' },
-  { key: 'otherAssets',          label: 'その他資産（円）' },
+  { key: 'cryptoValue',           label: '仮想通貨評価額（円）' },
+  { key: 'employeeStockValue',    label: '持株会評価額（円）' },
+  { key: 'dryPowder',             label: '投資待機資金（円）' },
+  { key: 'otherAssets',           label: 'その他資産（円）' },
 ]
 
 export function AssetsPage() {
@@ -32,8 +32,8 @@ export function AssetsPage() {
   const [editId, setEditId] = useState<string | null>(null)
   const [form, setForm] = useState<AssetSnapshot>(newSnap())
 
-  const setN = (k: keyof AssetSnapshot, v: string) =>
-    setForm(f => ({ ...f, [k]: parseFloat(v) || 0 }))
+  const setN = (k: keyof AssetSnapshot) => (n: number) =>
+    setForm(f => ({ ...f, [k]: n }))
 
   function openNew() { setForm(newSnap()); setEditId(null); setShowForm(true) }
   function openEdit(s: AssetSnapshot) { setForm({ ...s }); setEditId(s.id); setShowForm(true) }
@@ -53,12 +53,8 @@ export function AssetsPage() {
 
   return (
     <div>
-      {/* Latest summary */}
       {latest && (
-        <div
-          className="card mb-3"
-          style={{ background: 'linear-gradient(135deg,#1a1d27,#0c1a3a)' }}
-        >
+        <div className="card mb-3" style={{ background: 'linear-gradient(135deg,#1a1d27,#0c1a3a)' }}>
           <div className="flex justify-between items-start">
             <div>
               <div className="text-xs text-slate-500 mb-1">最新総資産</div>
@@ -68,10 +64,7 @@ export function AssetsPage() {
             </div>
             <div className="text-right">
               {diff != null && (
-                <div
-                  className="text-sm font-semibold"
-                  style={{ color: diff >= 0 ? '#4ade80' : '#f87171' }}
-                >
+                <div className="text-sm font-semibold" style={{ color: diff >= 0 ? '#4ade80' : '#f87171' }}>
                   {diff >= 0 ? '▲' : '▼'}{fmtYen(Math.abs(diff))}
                 </div>
               )}
@@ -108,10 +101,7 @@ export function AssetsPage() {
               <div className="text-right">
                 <div className="text-lg font-bold" style={{ color: '#60a5fa' }}>{fmtYen(total)}</div>
                 {d != null && (
-                  <div
-                    className="text-xs font-semibold"
-                    style={{ color: d >= 0 ? '#4ade80' : '#f87171' }}
-                  >
+                  <div className="text-xs font-semibold" style={{ color: d >= 0 ? '#4ade80' : '#f87171' }}>
                     {d >= 0 ? '▲' : '▼'}{fmtYen(Math.abs(d))}
                   </div>
                 )}
@@ -144,19 +134,16 @@ export function AssetsPage() {
           </div>
           <div className="grid grid-cols-2 gap-x-3">
             {FIELDS.map(f => (
-              <FormField
+              <NumField
                 key={f.key}
                 label={f.label}
                 value={(form[f.key] as number) || 0}
-                onChange={v => setN(f.key, v)}
+                onChange={setN(f.key)}
               />
             ))}
           </div>
-          <FormField label="メモ" value={form.memo ?? ''} onChange={v => setForm(f => ({ ...f, memo: v }))} type="text" rows={2} />
-          <div
-            className="rounded-lg p-2.5 mb-3 flex justify-between text-sm"
-            style={{ background: '#252836' }}
-          >
+          <FormField label="メモ" value={form.memo ?? ''} onChange={v => setForm(f => ({ ...f, memo: v }))} rows={2} />
+          <div className="rounded-lg p-2.5 mb-3 flex justify-between text-sm" style={{ background: '#252836' }}>
             <span className="text-slate-500">合計</span>
             <span className="font-bold" style={{ color: '#60a5fa' }}>{fmtYen(calcSnapshotTotal(form))}</span>
           </div>

@@ -1,11 +1,9 @@
 import { useState, useMemo } from 'react'
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-} from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useApp } from '../context'
 import { type Liability } from '../types'
-import { fmtYen, today, uid } from '../utils'
-import { FormField } from '../components/FormField'
+import { fmtYen, uid } from '../utils'
+import { NumField, FormField } from '../components/FormField'
 import { Modal } from '../components/Modal'
 import { ProgressBar } from '../components/ProgressBar'
 
@@ -23,11 +21,8 @@ export function LiabilitiesPage() {
   const [editId, setEditId] = useState<string | null>(null)
   const [form, setForm] = useState<Liability>(newLiability())
 
-  const setN = (k: keyof Liability, v: string) =>
-    setForm(f => ({
-      ...f,
-      [k]: ['name', 'startDate', 'expectedPayoffDate', 'memo'].includes(k) ? v : (parseFloat(v) || 0),
-    }))
+  const setN = (k: keyof Liability) => (n: number) =>
+    setForm(f => ({ ...f, [k]: n }))
 
   const totalBalance = liabilities.reduce((s, l) => s + (l.currentBalance || 0), 0)
   const totalMonthly = liabilities.reduce((s, l) => s + (l.monthlyPayment || 0), 0)
@@ -59,7 +54,6 @@ export function LiabilitiesPage() {
 
   return (
     <div>
-      {/* Summary */}
       <div className="card mb-3 flex justify-between items-center">
         <div>
           <div className="text-xs text-slate-500">総負債残高</div>
@@ -101,18 +95,9 @@ export function LiabilitiesPage() {
               </>
             )}
             <div className="grid grid-cols-3 gap-2 text-xs">
-              <div>
-                <div className="text-slate-500">月次返済</div>
-                <div className="font-semibold">{fmtYen(l.monthlyPayment)}</div>
-              </div>
-              <div>
-                <div className="text-slate-500">残月数</div>
-                <div className="font-semibold">{remaining ? `${remaining}ヶ月` : '―'}</div>
-              </div>
-              <div>
-                <div className="text-slate-500">金利</div>
-                <div className="font-semibold">{l.interestRate ? `${l.interestRate}%` : '無利子'}</div>
-              </div>
+              <div><div className="text-slate-500">月次返済</div><div className="font-semibold">{fmtYen(l.monthlyPayment)}</div></div>
+              <div><div className="text-slate-500">残月数</div><div className="font-semibold">{remaining ? `${remaining}ヶ月` : '―'}</div></div>
+              <div><div className="text-slate-500">金利</div><div className="font-semibold">{l.interestRate ? `${l.interestRate}%` : '無利子'}</div></div>
             </div>
             {l.expectedPayoffDate && (
               <div className="text-xs text-slate-400 mt-2">完済予定: {l.expectedPayoffDate}</div>
@@ -145,19 +130,19 @@ export function LiabilitiesPage() {
           <div className="font-bold text-base mb-4">{editId ? '負債を編集' : '新規負債'}</div>
           <div className="form-group">
             <label>負債名</label>
-            <input type="text" value={form.name} onChange={e => setN('name', e.target.value)} placeholder="例: 母への借金" />
+            <input type="text" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="例: 母への借金" />
           </div>
           <div className="grid grid-cols-2 gap-x-3">
-            <FormField label="借入総額（円）"   value={form.originalAmount}  onChange={v => setN('originalAmount', v)} />
-            <FormField label="現在残高（円）"   value={form.currentBalance}  onChange={v => setN('currentBalance', v)} />
-            <FormField label="月次返済額（円）" value={form.monthlyPayment}  onChange={v => setN('monthlyPayment', v)} />
-            <FormField label="金利（%）"        value={form.interestRate}    onChange={v => setN('interestRate', v)} />
+            <NumField label="借入総額（円）"   value={form.originalAmount}  onChange={setN('originalAmount')} />
+            <NumField label="現在残高（円）"   value={form.currentBalance}  onChange={setN('currentBalance')} />
+            <NumField label="月次返済額（円）" value={form.monthlyPayment}  onChange={setN('monthlyPayment')} />
+            <NumField label="金利（%）"        value={form.interestRate}    onChange={setN('interestRate')} />
           </div>
           <div className="grid grid-cols-2 gap-x-3">
-            <FormField label="返済開始日" value={form.startDate} onChange={v => setN('startDate', v)} type="date" />
-            <FormField label="完済予定日" value={form.expectedPayoffDate ?? ''} onChange={v => setN('expectedPayoffDate', v)} type="date" />
+            <FormField label="返済開始日" value={form.startDate} onChange={v => setForm(f => ({ ...f, startDate: v }))} type="date" />
+            <FormField label="完済予定日" value={form.expectedPayoffDate ?? ''} onChange={v => setForm(f => ({ ...f, expectedPayoffDate: v }))} type="date" />
           </div>
-          <FormField label="メモ" value={form.memo ?? ''} onChange={v => setForm(f => ({ ...f, memo: v }))} type="text" rows={2} />
+          <FormField label="メモ" value={form.memo ?? ''} onChange={v => setForm(f => ({ ...f, memo: v }))} rows={2} />
           <div className="flex gap-2">
             <button className="btn-primary flex-1" onClick={handleSave}>保存</button>
             <button className="btn-ghost" onClick={() => setShowForm(false)}>キャンセル</button>

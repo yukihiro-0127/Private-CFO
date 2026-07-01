@@ -6,7 +6,7 @@ import {
 import { useApp } from '../context'
 import { calcCFTotals, type CashflowMonth } from '../types'
 import { fmtYen, fmtPct, today, thisMonth, monthLabel, uid, prevMonthStr, nextMonthStr } from '../utils'
-import { FormField } from '../components/FormField'
+import { NumField, FormField } from '../components/FormField'
 import { StatCard, PctCard } from '../components/StatCard'
 
 function newCF(month: string, income: number): CashflowMonth {
@@ -34,8 +34,8 @@ export function CashflowPage() {
     setSaved(false)
   }, [month, cashflows, settings.monthlyIncome])
 
-  const setN = (k: keyof CashflowMonth, v: string) =>
-    setForm(f => ({ ...f, [k]: parseFloat(v) || 0 }))
+  const setN = (k: keyof CashflowMonth) => (n: number) =>
+    setForm(f => ({ ...f, [k]: n }))
 
   const totals = calcCFTotals(form)
 
@@ -116,39 +116,43 @@ export function CashflowPage() {
 
       {/* Input form */}
       <div className="card mb-3">
-        {/* 収入 */}
         <div className="section-title">収入</div>
         <div className="grid grid-cols-2 gap-x-3">
-          <FormField label="手取り収入（円）" value={form.takeHomeIncome} onChange={v => setN('takeHomeIncome', v)} />
-          <FormField label="臨時収入（円）"   value={form.extraIncome}    onChange={v => setN('extraIncome', v)} />
+          <NumField label="手取り収入（円）" value={form.takeHomeIncome} onChange={setN('takeHomeIncome')} />
+          <NumField label="臨時収入（円）"   value={form.extraIncome}    onChange={setN('extraIncome')} />
         </div>
 
         <div className="h-px my-3" style={{ background: '#2d3148' }} />
         <div className="section-title">支出</div>
         <div className="grid grid-cols-2 gap-x-3">
-          <FormField label={`${settings.cc1Name || 'クレカ1'}（円）`} value={form.creditCard1Spend} onChange={v => setN('creditCard1Spend', v)} />
-          <FormField label={`${settings.cc2Name || 'クレカ2'}（円）`} value={form.creditCard2Spend} onChange={v => setN('creditCard2Spend', v)} />
-          <FormField label="現金支出（円）" value={form.cashSpend}    onChange={v => setN('cashSpend', v)} />
-          <FormField label="固定費（円）"   value={form.fixedCost}    onChange={v => setN('fixedCost', v)} />
-          <FormField label="変動費（円）"   value={form.variableCost} onChange={v => setN('variableCost', v)} />
-          <FormField label="実家家賃（円）" value={form.familyRent}   onChange={v => setN('familyRent', v)} />
+          <NumField label={`${settings.cc1Name || 'クレカ1'}（円）`} value={form.creditCard1Spend} onChange={setN('creditCard1Spend')} />
+          <NumField label={`${settings.cc2Name || 'クレカ2'}（円）`} value={form.creditCard2Spend} onChange={setN('creditCard2Spend')} />
+          <NumField label="現金支出（円）" value={form.cashSpend}    onChange={setN('cashSpend')} />
+          <NumField label="固定費（円）"   value={form.fixedCost}    onChange={setN('fixedCost')} />
+          <NumField label="変動費（円）"   value={form.variableCost} onChange={setN('variableCost')} />
+          <NumField label="実家家賃（円）" value={form.familyRent}   onChange={setN('familyRent')} />
         </div>
 
         <div className="h-px my-3" style={{ background: '#2d3148' }} />
         <div className="section-title">返済</div>
         <div className="grid grid-cols-2 gap-x-3">
-          <FormField label="母への返済（円）" value={form.motherDebtPayment}     onChange={v => setN('motherDebtPayment', v)} />
-          <FormField label="脱毛ローン（円）" value={form.hairRemovalLoanPayment} onChange={v => setN('hairRemovalLoanPayment', v)} />
+          <NumField label="母への返済（円）" value={form.motherDebtPayment}     onChange={setN('motherDebtPayment')} />
+          <NumField label="脱毛ローン（円）" value={form.hairRemovalLoanPayment} onChange={setN('hairRemovalLoanPayment')} />
         </div>
 
         <div className="h-px my-3" style={{ background: '#2d3148' }} />
         <div className="section-title">投資・待機資金</div>
         <div className="grid grid-cols-2 gap-x-3">
-          <FormField label="投資額（円）"          value={form.investmentAmount}      onChange={v => setN('investmentAmount', v)} />
-          <FormField label="投資待機資金追加（円）" value={form.dryPowderContribution} onChange={v => setN('dryPowderContribution', v)} />
+          <NumField label="投資額（円）"          value={form.investmentAmount}      onChange={setN('investmentAmount')} />
+          <NumField label="投資待機資金追加（円）" value={form.dryPowderContribution} onChange={setN('dryPowderContribution')} />
         </div>
 
-        <FormField label="メモ" value={form.memo ?? ''} onChange={v => setForm(f => ({ ...f, memo: v }))} type="text" rows={2} />
+        <FormField
+          label="メモ"
+          value={form.memo ?? ''}
+          onChange={v => setForm(f => ({ ...f, memo: v }))}
+          rows={2}
+        />
 
         <div className="flex gap-2 mt-1">
           <button className="btn-primary flex-1" onClick={handleSave}>
