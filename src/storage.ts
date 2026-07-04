@@ -41,6 +41,8 @@ const defaultSettings: AppSettings = {
   freeSpendLimit: 80000,
   currency: 'JPY',
   reminderDays: 14,
+  startMonth: new Date().toISOString().slice(0, 7),
+  initialNetWorth: 0,
 }
 
 const defaultLiabilities: Liability[] = [

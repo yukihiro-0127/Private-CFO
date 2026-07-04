@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
+import React from 'react'
 import {
   BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts'
 import { useApp } from '../context'
 import { calcCFTotals, type CashflowMonth } from '../types'
-import { fmtYen, fmtPct, today, thisMonth, monthLabel, uid, prevMonthStr, nextMonthStr } from '../utils'
+import { fmtYen, today, thisMonth, monthLabel, uid, prevMonthStr, nextMonthStr } from '../utils'
 import { NumField, FormField } from '../components/FormField'
 import { StatCard, PctCard } from '../components/StatCard'
 
@@ -23,16 +24,25 @@ function newCF(month: string, income: number): CashflowMonth {
 
 export function CashflowPage() {
   const { cashflows, setCashflows, settings, cfHistory } = useApp()
-  const [month, setMonth] = useState(thisMonth())
+  const startMonth = settings.startMonth || thisMonth()
+  const [month, setMonth] = useState(() => {
+    const m = thisMonth()
+    return m >= startMonth ? m : startMonth
+  })
   const existing = cashflows.find(c => c.month === month)
   const [form, setForm] = useState<CashflowMonth>(existing ?? newCF(month, settings.monthlyIncome))
   const [saved, setSaved] = useState(false)
 
+  // 月が変わったときだけフォームをリセット（cashflowsの変化では発火しない）
+  const prevMonthRef = React.useRef(month)
   useEffect(() => {
+    if (prevMonthRef.current === month) return
+    prevMonthRef.current = month
     const ex = cashflows.find(c => c.month === month)
     setForm(ex ?? newCF(month, settings.monthlyIncome))
     setSaved(false)
-  }, [month, cashflows, settings.monthlyIncome])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [month])
 
   const setN = (k: keyof CashflowMonth) => (n: number) =>
     setForm(f => ({ ...f, [k]: n }))
@@ -76,8 +86,18 @@ export function CashflowPage() {
     <div>
       {/* Month navigator */}
       <div className="card mb-3 flex items-center justify-between">
-        <button className="btn-ghost text-sm px-3 py-1.5" onClick={() => setMonth(prevMonthStr(month))}>◀</button>
-        <div className="font-bold text-base">{monthLabel(month)}</div>
+        <button
+          className="btn-ghost text-sm px-3 py-1.5"
+          disabled={prevMonthStr(month) < startMonth}
+          style={{ opacity: prevMonthStr(month) < startMonth ? 0.3 : 1 }}
+          onClick={() => { if (prevMonthStr(month) >= startMonth) setMonth(prevMonthStr(month)) }}
+        >◀</button>
+        <div className="text-center">
+          <div className="font-bold text-base">{monthLabel(month)}</div>
+          {month === startMonth && (
+            <div className="text-xs mt-0.5" style={{ color: '#818cf8' }}>📍 開始月</div>
+          )}
+        </div>
         <button className="btn-ghost text-sm px-3 py-1.5" onClick={() => setMonth(nextMonthStr(month))}>▶</button>
       </div>
 

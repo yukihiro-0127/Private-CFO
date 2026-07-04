@@ -100,6 +100,9 @@ export type AppSettings = {
   freeSpendLimit: number
   currency: string
   reminderDays: number
+  // 開始設定
+  startMonth: string        // YYYY-MM（この月以前は非表示）
+  initialNetWorth: number   // 開始時点の純資産
 }
 
 // ─── Enums / Literals ───────────────────────────────────────────────────────

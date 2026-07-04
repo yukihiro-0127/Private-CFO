@@ -1,14 +1,15 @@
 import type { Page } from '../App'
 
 const NAV: { id: Page; label: string; icon: string }[] = [
-  { id: 'dashboard',     label: 'ホーム',    icon: '⬡' },
-  { id: 'cashflow',      label: 'CF',        icon: '💴' },
-  { id: 'assets',        label: '資産',      icon: '🏦' },
-  { id: 'liabilities',   label: '負債',      icon: '📋' },
-  { id: 'portfolio',     label: '投資',      icon: '📈' },
-  { id: 'watchlist',     label: '銘柄',      icon: '👁' },
-  { id: 'contributions', label: '積立',      icon: '🔄' },
-  { id: 'settings',      label: '設定',      icon: '⚙️' },
+  { id: 'dashboard',     label: 'ホーム',  icon: '⬡' },
+  { id: 'cashflow',      label: 'CF',      icon: '💴' },
+  { id: 'assets',        label: '資産',    icon: '🏦' },
+  { id: 'liabilities',   label: '負債',    icon: '📋' },
+  { id: 'portfolio',     label: '投資',    icon: '📈' },
+  { id: 'watchlist',     label: '銘柄',    icon: '👁' },
+  { id: 'contributions', label: '積立',    icon: '🔄' },
+  { id: 'subscriptions', label: 'サブスク', icon: '📦' },
+  { id: 'settings',      label: '設定',    icon: '⚙️' },
 ]
 
 const PAGE_TITLE: Record<Page, string> = {
@@ -19,6 +20,7 @@ const PAGE_TITLE: Record<Page, string> = {
   portfolio:     '投資ポートフォリオ',
   watchlist:     'ウォッチリスト',
   contributions: '積立計画',
+  subscriptions: 'サブスク管理',
   settings:      '設定',
 }
 

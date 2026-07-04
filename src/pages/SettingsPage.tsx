@@ -62,6 +62,32 @@ export function SettingsPage() {
 
   return (
     <div>
+      {/* 開始設定（最優先で表示） */}
+      <div className="card mb-3" style={{ border: '1px solid #4f46e5' }}>
+        <div className="section-title" style={{ color: '#818cf8' }}>🚀 開始設定</div>
+        <p className="text-xs text-slate-400 mb-3">
+          アプリを使い始めた月と、その時点の純資産を設定してください。これ以前の月はCF画面で表示されなくなります。
+        </p>
+        <div className="grid grid-cols-2 gap-x-3">
+          <div className="form-group">
+            <label>開始月</label>
+            <input
+              type="month"
+              value={form.startMonth ?? ''}
+              onChange={e => setForm(f => ({ ...f, startMonth: e.target.value }))}
+            />
+          </div>
+          <NumField
+            label="開始時点の純資産（円）"
+            value={form.initialNetWorth ?? 0}
+            onChange={setN('initialNetWorth')}
+          />
+        </div>
+        <p className="text-xs text-slate-500">
+          ※ 純資産グラフの起点になります。資産スナップショットがない月はこの値を参照します。
+        </p>
+      </div>
+
       <div className="card mb-3">
         <div className="section-title">収入・支出設定</div>
         <div className="grid grid-cols-2 gap-x-3">
